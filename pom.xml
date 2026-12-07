@@ -24,7 +24,7 @@
     <spring-boot.version>4.2.0</spring-boot.version>
     <lucene.version>10.6.0</lucene.version>
     <onnxruntime.version>1.32.0</onnxruntime.version>
-    <djl.version>0.40.0</djl.version>
+    <djl.version>0.41.0</djl.version>
     <archunit.version>1.4.1</archunit.version>
   </properties>
 
