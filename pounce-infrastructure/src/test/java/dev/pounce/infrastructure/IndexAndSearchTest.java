@@ -230,6 +230,34 @@ class IndexAndSearchTest {
                 .isEqualTo(Snippet.NONE);
     }
 
+    @Test
+    void snippet_text_preserves_html_special_characters_verbatim() throws IOException {
+        // A Python type hint with '>' — if the snippet were HTML-escaped, '>' would become '&gt;'
+        // and the highlight offsets would point into the wrong positions in the escaped text.
+        String originalText = "def chunk(text) -> list";
+        write("example.py", originalText);
+        engine.indexer().reconcile();
+
+        Snippet snippet = engine.searcher().search(Query.of("chunk"), Phase.EARLY).getFirst().snippet();
+
+        assertThat(snippet.text()).isEqualTo(originalText);
+        assertThat(highlighted(snippet)).containsExactly("chunk");
+    }
+
+    @Test
+    void snippet_highlights_are_correct_when_text_contains_html_special_characters() throws IOException {
+        // '<', '>', and '&' must not shift highlight offsets. If the text were HTML-escaped before
+        // offsets are computed, 'chunk' would appear to start at the wrong position.
+        String originalText = "if x < 10 and y > 5: chunk(data)";
+        write("example.py", originalText);
+        engine.indexer().reconcile();
+
+        Snippet snippet = engine.searcher().search(Query.of("chunk"), Phase.EARLY).getFirst().snippet();
+
+        assertThat(snippet.text()).isEqualTo(originalText);
+        assertThat(highlighted(snippet)).containsExactly("chunk");
+    }
+
     private static List<String> highlighted(Snippet snippet) {
         return snippet.highlights().stream().map(h -> snippet.text().substring(h.start(), h.end())).toList();
     }
